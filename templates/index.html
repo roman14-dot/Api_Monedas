@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Monedas - API Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+        <div class="globe globe-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-icon"><i class="fa-solid fa-coins"></i></div>
+                <div>
+                    <h1>CurrencyHub</h1>
+                    <p class="subtitle">Gestión y Conversión de Divisas en Tiempo Real</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-badge"><span class="pulse-dot"></span> API Conectada</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="conversor">
+                <i class="fa-solid fa-calculator"></i> Conversor
+            </button>
+            <button class="tab-btn" data-tab="monedas">
+                <i class="fa-solid fa-list-check"></i> Administrar Divisas
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tab 1: Conversor -->
+            <section id="conversor" class="tab-content active">
+                <div class="card converter-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-right-left"></i> Convertir Divisas</h2>
+                        <p>Calcula instantáneamente el valor de tus monedas</p>
+                    </div>
+                    <form id="converter-form" class="converter-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cantidad">Cantidad</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+                                    <input type="number" id="cantidad" placeholder="100.00" step="any" min="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="conversion-swap-row">
+                            <div class="form-group flex-1">
+                                <label for="origen">De (Moneda Origen)</label>
+                                <div class="select-wrapper">
+                                    <select id="origen" required>
+                                        <option value="">Cargando monedas...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="button" id="swap-btn" class="swap-btn" title="Intercambiar divisas">
+                                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                            </button>
+
+                            <div class="form-group flex-1">
+                                <label for="destino">A (Moneda Destino)</label>
+                                <div class="select-wrapper">
+                                    <select id="destino" required>
+                                        <option value="">Cargando monedas...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-bolt"></i> Realizar Conversión
+                        </button>
+                    </form>
+
+                    <!-- Conversion Result Container -->
+                    <div id="conversion-result" class="conversion-result hidden">
+                        <div class="result-label">Resultado de la conversión</div>
+                        <div class="result-value-container">
+                            <span id="res-original" class="res-original">100 USD</span>
+                            <span class="equals-sign">=</span>
+                            <span id="res-final" class="res-final">1800 MXN</span>
+                        </div>
+                        <div id="res-rate" class="res-rate">Tasa: 1 USD = 18 MXN</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Administrar Divisas -->
+            <section id="monedas" class="tab-content">
+                <div class="card">
+                    <div class="card-header flex-header">
+                        <div>
+                            <h2><i class="fa-solid fa-coins"></i> Listado de Monedas Registradas</h2>
+                            <p>Consulta, agrega, modifica o elimina divisas del sistema</p>
+                        </div>
+                        <button id="btn-open-add-modal" class="btn btn-success">
+                            <i class="fa-solid fa-plus"></i> Nueva Divisa
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Código</th>
+                                    <th>Nombre de la Divisa</th>
+                                    <th>Valor en USD</th>
+                                    <th class="text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monedas-table-body">
+                                <tr>
+                                    <td colspan="5" class="text-center">Cargando divisas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal para Agregar / Editar Moneda -->
+    <div id="currency-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-plus-circle"></i> Agregar Moneda</h3>
+                <button id="modal-close" class="modal-close-btn">&times;</button>
+            </div>
+            <form id="currency-form">
+                <input type="hidden" id="modal-id">
+                
+                <div class="form-group">
+                    <label for="modal-codigo">Código ISO (ej. USD, EUR, MXN)</label>
+                    <input type="text" id="modal-codigo" placeholder="ej. CAD" maxlength="5" uppercase required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-nombre">Nombre de la Divisa</label>
+                    <input type="text" id="modal-nombre" placeholder="ej. Dólar Canadiense" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-valor">Valor relativo en USD (1 Moneda = X USD)</label>
+                    <input type="number" id="modal-valor" placeholder="ej. 0.74" step="any" min="0.000001" required>
+                    <small class="help-text">Ejemplo: Si 1 EUR = 1.08 USD, ingresa 1.08</small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Divisa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
